@@ -2,77 +2,101 @@ package com.finance.config;
 
 import com.finance.entity.Role;
 import com.finance.entity.User;
+import com.finance.entity.FinancialRecord;
 import com.finance.repository.RoleRepository;
 import com.finance.repository.UserRepository;
+import com.finance.repository.FinancialRecordRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 @Configuration
 public class DataInitializer {
 
     @Bean
-    CommandLineRunner initializeData(RoleRepository roleRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    CommandLineRunner initializeData(RoleRepository roleRepository,
+                                     UserRepository userRepository,
+                                     FinancialRecordRepository financialRecordRepository,
+                                     PasswordEncoder passwordEncoder) {
         return args -> {
-            // Check if roles already exist
-            if (!roleRepository.findByName("ADMIN").isPresent()) {
-                Role adminRole = new Role("ADMIN", "Administrator with full access");
-                roleRepository.save(adminRole);
-            }
+            try {
+                System.out.println("\n========== INITIALIZING DATA ==========");
 
-            if (!roleRepository.findByName("ANALYST").isPresent()) {
-                Role analystRole = new Role("ANALYST", "Analyst can view records and access insights");
-                roleRepository.save(analystRole);
-            }
+                // Create roles
+                System.out.println("Creating roles...");
+                Role adminRole = roleRepository.findByName("ADMIN")
+                        .orElseGet(() -> roleRepository.save(new Role("ADMIN", "Administrator with full access")));
+                System.out.println("✓ ADMIN role created/exists");
 
-            if (!roleRepository.findByName("VIEWER").isPresent()) {
-                Role viewerRole = new Role("VIEWER", "Viewer can only view dashboard data");
-                roleRepository.save(viewerRole);
-            }
+                Role analystRole = roleRepository.findByName("ANALYST")
+                        .orElseGet(() -> roleRepository.save(new Role("ANALYST", "Analyst can view records and access insights")));
+                System.out.println("✓ ANALYST role created/exists");
 
-            // Create default admin user if not exists
-            if (!userRepository.existsByUsername("admin")) {
-                Role adminRole = roleRepository.findByName("ADMIN").get();
-                User adminUser = new User(
-                        "admin",
-                        "admin@finance.com",
-                        passwordEncoder.encode("admin123"),
-                        adminRole
-                );
-                userRepository.save(adminUser);
-            }
+                Role viewerRole = roleRepository.findByName("VIEWER")
+                        .orElseGet(() -> roleRepository.save(new Role("VIEWER", "Viewer can only view dashboard data")));
+                System.out.println("✓ VIEWER role created/exists");
 
-            // Create default analyst user
-            if (!userRepository.existsByUsername("analyst")) {
-                Role analystRole = roleRepository.findByName("ANALYST").get();
-                User analystUser = new User(
-                        "analyst",
-                        "analyst@finance.com",
-                        passwordEncoder.encode("analyst123"),
-                        analystRole
-                );
-                userRepository.save(analystUser);
-            }
+                // Create users
+                System.out.println("Creating users...");
 
-            // Create default viewer user
-            if (!userRepository.existsByUsername("viewer")) {
-                Role viewerRole = roleRepository.findByName("VIEWER").get();
-                User viewerUser = new User(
-                        "viewer",
-                        "viewer@finance.com",
-                        passwordEncoder.encode("viewer123"),
-                        viewerRole
-                );
-                userRepository.save(viewerUser);
-            }
+                if (!userRepository.existsByUsername("admin")) {
+                    User adminUser = new User("admin", "admin@finance.com", passwordEncoder.encode("admin123"), adminRole);
+                    userRepository.save(adminUser);
+                    System.out.println("✓ Created admin user");
+                } else {
+                    System.out.println("✓ admin user already exists");
+                }
 
-            System.out.println("=================================");
-            System.out.println("Default users initialized:");
-            System.out.println("Admin - username: admin, password: admin123");
-            System.out.println("Analyst - username: analyst, password: analyst123");
-            System.out.println("Viewer - username: viewer, password: viewer123");
-            System.out.println("=================================");
+                User analystUser;
+                if (!userRepository.existsByUsername("analyst")) {
+                    analystUser = new User("analyst", "analyst@finance.com", passwordEncoder.encode("analyst123"), analystRole);
+                    analystUser = userRepository.save(analystUser);
+                    System.out.println("✓ Created analyst user");
+                } else {
+                    analystUser = userRepository.findByUsername("analyst").orElseThrow();
+                    System.out.println("✓ analyst user already exists");
+                }
+
+                if (!userRepository.existsByUsername("viewer")) {
+                    User viewerUser = new User("viewer", "viewer@finance.com", passwordEncoder.encode("viewer123"), viewerRole);
+                    userRepository.save(viewerUser);
+                    System.out.println("✓ Created viewer user");
+                } else {
+                    System.out.println("✓ viewer user already exists");
+                }
+
+                // Create a default income record for analyst so tests on /api/records/1 work out of the box
+                if (financialRecordRepository.count() == 0) {
+                    FinancialRecord salaryRecord = new FinancialRecord(
+                            new BigDecimal("5000.00"),
+                            FinancialRecord.RecordType.INCOME,
+                            "Salary",
+                            LocalDate.now(),
+                            analystUser
+                    );
+                    salaryRecord.setNotes("Initial seeded salary record");
+                    salaryRecord = financialRecordRepository.save(salaryRecord);
+                    System.out.println("✓ Created sample financial record with id " + salaryRecord.getId());
+                } else {
+                    System.out.println("✓ financial records already exist, skipping sample record");
+                }
+
+                System.out.println("========== DATA INITIALIZED SUCCESSFULLY ==========\n");
+                System.out.println("Default logins:");
+                System.out.println("  admin    / admin123");
+                System.out.println("  analyst  / analyst123");
+                System.out.println("  viewer   / viewer123");
+                System.out.println("======================================================\n");
+
+            } catch (Exception e) {
+                System.err.println("ERROR during data initialization:");
+                e.printStackTrace();
+                throw e;
+            }
         };
     }
 }

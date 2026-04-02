@@ -1,0 +1,733 @@
+{
+  "info": {
+    "_postman_id": "finance-backend-api",
+    "name": "Finance Backend API",
+    "description": "Complete API collection for Finance Data Processing and Access Control Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "admin_auth",
+      "value": "Basic YWRtaW46YWRtaW4xMjM=",
+      "type": "string",
+      "description": "Base64(admin:admin123)"
+    },
+    {
+      "key": "analyst_auth",
+      "value": "Basic YW5hbHlzdDphbmFseXN0MTIz",
+      "type": "string",
+      "description": "Base64(analyst:analyst123)"
+    },
+    {
+      "key": "viewer_auth",
+      "value": "Basic dmlld2VyOnZpZXdlcjEyMw==",
+      "type": "string",
+      "description": "Base64(viewer:viewer123)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "description": "Public endpoints for authentication",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "health"]
+            },
+            "description": "Check if API is running. No authentication required."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login with username and password. Returns user info and role. No authentication required."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "User management endpoints. Most require ADMIN role.",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"SecurePass123\",\n  \"roleName\": \"ANALYST\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Create a new user. ADMIN ONLY.\n\nRequest body:\n- username: unique username\n- email: valid email\n- password: user password\n- roleName: ADMIN, ANALYST, or VIEWER\n\nResponse: 201 Created with user details"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Get all users. ADMIN ONLY.\n\nResponse: 200 OK with array of users"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1"]
+            },
+            "description": "Get user by ID. User can only view their own profile, ADMIN can view any.\n\nResponse: 200 OK with user details"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by Username",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/username/admin",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "username", "admin"]
+            },
+            "description": "Get user by username. Authenticated users required.\n\nResponse: 200 OK with user details"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newemail@example.com\",\n  \"active\": true,\n  \"roleName\": \"ANALYST\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/4",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "4"]
+            },
+            "description": "Update user. Non-admins can only update their own profile.\n\nRequest body (all optional):\n- email: new email\n- active: true/false (ADMIN only)\n- roleName: new role (ADMIN only)\n\nResponse: 200 OK with updated user"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/2/status?active=false",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "2", "status"],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": "Activate or deactivate user. ADMIN ONLY.\n\nQuery parameters:\n- active: true or false\n\nResponse: 204 No Content"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/4",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "4"]
+            },
+            "description": "Delete a user. ADMIN ONLY.\n\nResponse: 204 No Content"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Financial Records",
+      "description": "Financial record CRUD operations. Create/Update/Delete require ANALYST+ (not VIEWER).",
+      "item": [
+        {
+          "name": "Create Income Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000.00,\n  \"type\": \"INCOME\",\n  \"category\": \"Salary\",\n  \"date\": \"2026-04-01\",\n  \"notes\": \"Monthly salary\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/records",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records"]
+            },
+            "description": "Create a financial record (income). ANALYST+ ONLY (not VIEWER).\n\nRequest body:\n- amount: positive number (required)\n- type: INCOME or EXPENSE (required)\n- category: string (required)\n- date: YYYY-MM-DD (required)\n- notes: optional text\n\nResponse: 201 Created with record details"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Expense Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 150.50,\n  \"type\": \"EXPENSE\",\n  \"category\": \"Groceries\",\n  \"date\": \"2026-04-01\",\n  \"notes\": \"Weekly shopping\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/records",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records"]
+            },
+            "description": "Create an expense record. ANALYST+ ONLY.\n\nResponse: 201 Created"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/records",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records"]
+            },
+            "description": "Get all user's records. User sees only their own records.\n\nResponse: 200 OK with array of records (newest first)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Record by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/records/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records", "1"]
+            },
+            "description": "Get specific record by ID. User can only view their own records.\n\nResponse: 200 OK with record details"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Records by Category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/records/category/Salary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records", "category", "Salary"]
+            },
+            "description": "Get records by category. User sees only their own.\n\nResponse: 200 OK with array of matching records"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Records by Type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/records/type/INCOME",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records", "type", "INCOME"]
+            },
+            "description": "Get records by type (INCOME or EXPENSE).\n\nResponse: 200 OK with matching records"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Records by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/records/date-range?startDate=2026-04-01&endDate=2026-04-30",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records", "date-range"],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2026-04-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-04-30"
+                }
+              ]
+            },
+            "description": "Get records within date range. Format: YYYY-MM-DD.\n\nQuery parameters:\n- startDate: start date (required)\n- endDate: end date (required)\n\nResponse: 200 OK with matching records"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Record",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5500.00,\n  \"notes\": \"Updated salary amount\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/records/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records", "1"]
+            },
+            "description": "Update a record. User can only update their own records. ANALYST+ ONLY.\n\nRequest body (all optional):\n- amount: new amount\n- category: new category\n- date: new date\n- notes: new notes\n\nResponse: 200 OK with updated record"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Record",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/records/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records", "1"]
+            },
+            "description": "Delete a record (soft delete - marked as deleted, not removed). ANALYST+ ONLY.\n\nResponse: 204 No Content"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Analytics and summary endpoints. ANALYST+ ONLY (VIEWER cannot access).",
+      "item": [
+        {
+          "name": "Get Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/summary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "summary"]
+            },
+            "description": "Get financial summary: total income, expense, and balance. ANALYST+ ONLY.\n\nResponse: 200 OK with:\n- totalIncome\n- totalExpense\n- netBalance\n- totalTransactions\n- activeRecordsCount"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Category Totals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/category-totals",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "category-totals"]
+            },
+            "description": "Get category-wise breakdown of totals. ANALYST+ ONLY.\n\nResponse: 200 OK with object like:\n{\n  \"Salary\": 5000,\n  \"Groceries\": 150.50,\n  ...\n}"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Monthly Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/monthly/2026-04",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "monthly", "2026-04"]
+            },
+            "description": "Get monthly summary. Format: YYYY-MM. ANALYST+ ONLY.\n\nResponse: 200 OK with:\n- month\n- income\n- expense\n- netBalance"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Permission Tests",
+      "description": "Test endpoints that should fail with proper permission errors.",
+      "item": [
+        {
+          "name": "TEST: Viewer Try Create Record (Should Fail 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{viewer_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"2026-04-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/records",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records"]
+            },
+            "description": "VIEWER cannot create records. Should return 403 Forbidden."
+          },
+          "response": []
+        },
+        {
+          "name": "TEST: Analyst Try Create User (Should Fail 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"password\": \"pass\",\n  \"roleName\": \"VIEWER\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Only ADMIN can create users. Should return 403 Forbidden."
+          },
+          "response": []
+        },
+        {
+          "name": "TEST: Viewer Try Access Dashboard (Should Fail 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{viewer_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/summary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "summary"]
+            },
+            "description": "VIEWER cannot access dashboard. Should return 403 Forbidden."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests",
+      "description": "Test input validation and error handling.",
+      "item": [
+        {
+          "name": "TEST: Invalid Email (Should Fail 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"test\",\n  \"email\": \"not-an-email\",\n  \"password\": \"pass\",\n  \"roleName\": \"ANALYST\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Invalid email format. Should return 400 Bad Request."
+          },
+          "response": []
+        },
+        {
+          "name": "TEST: Duplicate Username (Should Fail 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"email\": \"different@example.com\",\n  \"password\": \"pass\",\n  \"roleName\": \"ANALYST\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Username already exists. Should return 409 Conflict."
+          },
+          "response": []
+        },
+        {
+          "name": "TEST: Negative Amount (Should Fail 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": -100,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"2026-04-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/records",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records"]
+            },
+            "description": "Amount must be positive. Should return 400 Bad Request."
+          },
+          "response": []
+        },
+        {
+          "name": "TEST: Invalid Record Type (Should Fail 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"type\": \"INVALID\",\n  \"category\": \"Test\",\n  \"date\": \"2026-04-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/records",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records"]
+            },
+            "description": "Type must be INCOME or EXPENSE. Should return 400 Bad Request."
+          },
+          "response": []
+        },
+        {
+          "name": "TEST: Missing Required Fields (Should Fail 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{analyst_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"INCOME\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/records",
+              "host": ["{{base_url}}"],
+              "path": ["api", "records"]
+            },
+            "description": "Missing required fields. Should return 400 Bad Request."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
